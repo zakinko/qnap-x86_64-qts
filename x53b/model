@@ -1,0 +1,30 @@
+# TS-453Be, for the scripts of QTS 6.1
+#
+# "firmware" has the one for the TS-x53D, which the image is made from, and the
+# one for the TS-x53B, for the files of the board only.
+
+conf=model_QY472_QY580_15_11.conf
+
+# board DIR: the files of the board, which the first firmware does not have
+board()
+{
+	python3 -I build/unpack.py $W/fw/x53b.zip $W/x53b
+	mkdir -p "$1"
+	lzma -dc $W/x53b/initrd.boot | (cd "$1" && cpio -idm --quiet \
+	    'etc/model_QY47*' 'etc/hal_util_QY47*' \
+	    './etc/model_QY47*' './etc/hal_util_QY47*')
+	rm -rf $W/x53b $W/fw/x53b.zip
+	[ -s "$1/etc/$conf" ]
+}
+
+# options of qemu-system-x86_64: the controllers where this NAS has them, "sd"
+# for the boot disk and "s" for the disks
+machine()
+{
+	cat <<-'E'
+	-machine q35,accel=kvm -cpu host -smp 4 -m 3072
+	-bios /usr/share/ovmf/OVMF.fd
+	-device sdhci-pci,id=sd,addr=0x1c
+	-device ich9-ahci,id=s,addr=0x12
+	E
+}

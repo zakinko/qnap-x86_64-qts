@@ -1,0 +1,17 @@
+name: ts459
+# What it does is in qts-alpine-ci.  Once a week it looks for new packages of
+# Alpine, new firmware and changes there, and tests if there are any.
+on:
+  push:
+    branches: [main]
+    paths: [ts459/**, .github/workflows/ts459.yml]
+  schedule:
+    - cron: '7 18 * * 6'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: zakinko/qts-alpine-ci/.github/workflows/test.yml@main
+    with:
+      model: ts459
