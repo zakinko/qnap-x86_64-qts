@@ -19,7 +19,7 @@ firmware from QNAP and throw it away after the run.
 | Model | QTS | What the test does |
 |---|---|---|
 | TS-x53B | 6.1.0 | build, first setup, https, SMB, NFS, signatures, second start |
-| TS-459 family | 4.2.6 | opens the firmware and checks its sums, no more yet |
+| TS-459 family | 4.2.6 | build, first setup, update, https, web server, SMB, FTP, NFS, SSH, second start |
 
 The tests run after a change, and once a week with the newest firmware and the
 newest packages of Alpine.
