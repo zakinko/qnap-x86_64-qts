@@ -1,0 +1,25 @@
+# TS-459 Pro, for the scripts of QTS 4.2.6
+
+# the boot disk: megabytes, and sectors in each copy of the system
+dom='500 484608'
+
+# kernel FROM TO: the kernel of the firmware, for the VM
+kernel()
+{
+	python3 -I ci/model/kernel.py "$1" "$2"
+}
+
+# machine DIR ACCEL: options of qemu-system-x86_64.  The kernel of QNAP names a
+# disk by its SCSI host: 5 to 2 are sda to sdd.  The boot disk is on USB, see
+# kernel.py.
+machine()
+{
+	cat <<-E
+	-machine pc,accel=$2 -cpu Conroe -smp 2 -m 1024
+	-device ich9-ahci,id=s
+	-device ide-hd,drive=d1,bus=s.5 -device ide-hd,drive=d2,bus=s.4
+	-device ich9-usb-ehci1,id=e
+	-drive id=dom,file=$1/dom.img,format=raw,if=none,cache=unsafe
+	-device usb-storage,drive=dom,bus=e.0,removable=off
+	E
+}
